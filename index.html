@@ -53,12 +53,11 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .pic .m{stroke-width:.55;opacity:.92}
 .pic .g{stroke-width:.3;opacity:.22}
 /* Buttons are objects on the table: a chunky salmon serif "A" and a sharpened pencil.
-   On hover they lift and tip a little with a springy ease; on press they settle down. */
+   On hover they lift and tip a little with a springy ease; a click plays one quick press (see tap() in the script). */
 .btns{display:flex;justify-content:center;align-items:center;gap:28px}
 button{display:grid;place-items:center;width:76px;height:76px;padding:0;background:none;border:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button>*{transition:transform .28s cubic-bezier(.3,1.7,.5,1),filter .28s ease;filter:drop-shadow(3px 5px 3px rgba(0,0,0,.22))}
 button:hover>*,button:focus-visible>*{transform:translateY(-5px) rotate(-6deg) scale(1.07);filter:drop-shadow(7px 14px 8px rgba(0,0,0,.2))}
-button:active>*{transform:translateY(0) scale(.96);filter:drop-shadow(2px 3px 2px rgba(0,0,0,.25));transition-duration:.08s}
 button:focus{outline:none}
 button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
 .glyph{font:400 58px/1 "Libre Caslon Text",Georgia,"Times New Roman",serif;color:var(--a-face);transform-origin:50% 80%;
@@ -783,8 +782,19 @@ Let one small part shine.
     busy = false;
   }
 
-  $("words").addEventListener("click", () => deal("words"));
-  $("doodle").addEventListener("click", () => deal("doodle"));
+  // One clean press per click: dip down and come straight back up to the hover pose, with no spring,
+  // so the object doesn't bounce twice (once going down, once springing back).
+  const LIFT = "translateY(-5px) rotate(-6deg) scale(1.07)";
+  function tap(btn) {
+    if (still.matches) return;
+    btn.firstElementChild.animate(
+      [{ transform: LIFT }, { transform: "translateY(1px) rotate(-2deg) scale(.94)", offset: .35 }, { transform: LIFT }],
+      { duration: 260, easing: "ease-out" });
+  }
+  for (const [id, kind] of [["words", "words"], ["doodle", "doodle"]]) {
+    const btn = $(id);
+    btn.addEventListener("click", () => { tap(btn); deal(kind); });
+  }
   deal("words", true);
 }
 </script>
