@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creative Strategies Cards</title>
+<meta name="description" content="Draw a card for a little creative push: a typed prompt or a hand-drawn doodle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='8' width='24' height='16' rx='2' fill='%23f3f0e8' stroke='%23161513'/%3E%3Cpath d='M10 16h12' stroke='%23161513'/%3E%3C/svg%3E">
+<meta name="claude:search" content="A minimal deck of creative inspiration cards shown as a realistic stack of letterpress paper cards on a table. A serif-letter button deals a card whose prompt types out like a typewriter; a pencil button deals a card with a simple ink doodle, some abstract, that draws itself stroke by stroke. Over two hundred prompts and 250 doodles. Similar to a creative strategies or brainstorming card deck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Libre+Caslon+Text&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, tactile, one thought at a time.
+   IDEA: a deck of thick cotton cards on a table; each card is either typed on, or doodled on in the same ink.
+   PICTURE: a squared-up stack with visible card edges, and the drawn card resting on top of it, slightly turned.
+   COLOUR and TYPE: bright white table (light only), warm white paper, near-black ink, a yellow pencil; Courier Prime.
+   LAYOUT: stack and card centred, a 3D salmon serif A and a 3D yellow pencil beneath as buttons. */
+/* Always the bright version: it should match the light site it is embedded in, whatever the visitor's dark-mode setting. */
+:root{color-scheme:light;
+  --table:#ffffff;
+  --table2:#f9f9f7;
+  --paper:#f3f0e8;--edge:#d9d5cb;--ink:#161513;--red:#c23b2c;
+  --btn:#2b2a27;--sh:rgba(40,35,25,.22);
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--btn);font:17px/1.4 "Courier Prime","Courier New",monospace;overflow-x:hidden;
+  background:radial-gradient(120% 90% at 50% 40%,var(--table),var(--table2))}
+/* The grain sits under the cards, so it moves on the table but never over the card. */
+.grain{position:fixed;inset:-60px;background:var(--noise);opacity:.08;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center;align-content:center;gap:clamp(34px,6vh,60px);padding:24px 16px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.scene{position:relative;width:min(80vw,520px);aspect-ratio:7/4;margin-top:clamp(20px,5vw,44px)}
+.c{position:absolute;inset:0;border-radius:6px;background:var(--paper)}
+.c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--noise);opacity:.09;mix-blend-mode:multiply;pointer-events:none}
+.stack{position:absolute;inset:0;transform:translate(-7%,-12%) rotate(-4deg)}
+.stack .c{box-shadow:0 1px 0 var(--edge),0 1.5px 1px rgba(0,0,0,.12)}
+.stack .c:first-child{box-shadow:0 1px 0 var(--edge),0 18px 30px -8px var(--sh),0 4px 8px var(--sh)}
+.card{--rest:translate(3%,4%) rotate(1.5deg);transform:var(--rest);
+  box-shadow:0 1px 1px rgba(0,0,0,.18),0 10px 18px -6px var(--sh),0 26px 44px -16px var(--sh);
+  display:flex;align-items:center;padding:clamp(20px,7%,44px) clamp(22px,8%,52px)}
+.msg{position:relative;z-index:1;margin:0;width:100%;text-align:center;text-wrap:balance;font-size:clamp(14px,2.7vw,19px);line-height:1.4;color:var(--ink);
+  text-shadow:0 1px 0 rgba(255,255,255,.9),0 -.6px 0 rgba(0,0,0,.28)}
+.w{white-space:nowrap}
+.ch{opacity:0;display:inline-block;white-space:pre}
+.ch.on{opacity:var(--o,1);transform:translateY(var(--y,0))}
+.ch.hit{opacity:1;filter:blur(.35px)}
+/* Doodles use the same near-black ink and pressed-in shading as the typed text. */
+.pic{display:block;margin:-5% auto;width:min(78%,330px);height:auto;overflow:visible;
+  filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 -.6px 0 rgba(0,0,0,.25))}
+.pic path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
+.pic .m{stroke-width:.55;opacity:.92}
+.pic .g{stroke-width:.3;opacity:.22}
+/* Buttons are objects on the table: a chunky salmon serif "A" and a sharpened pencil.
+   On hover they lift and tip a little with a springy ease; on press they settle down. */
+.btns{display:flex;justify-content:center;align-items:center;gap:28px}
+button{display:grid;place-items:center;width:76px;height:76px;padding:0;background:none;border:0;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button>*{transition:transform .28s cubic-bezier(.3,1.7,.5,1),filter .28s ease;filter:drop-shadow(3px 5px 3px rgba(0,0,0,.22))}
+button:hover>*,button:focus-visible>*{transform:translateY(-5px) rotate(-6deg) scale(1.07);filter:drop-shadow(7px 14px 8px rgba(0,0,0,.2))}
+button:active>*{transform:translateY(0) scale(.96);filter:drop-shadow(2px 3px 2px rgba(0,0,0,.25));transition-duration:.08s}
+button:focus{outline:none}
+button:focus-visible{outline:2px dashed var(--red);outline-offset:2px}
+.glyph{font:400 58px/1 "Libre Caslon Text",Georgia,"Times New Roman",serif;color:var(--a-face);transform-origin:50% 80%;
+  --a-face:#f2937c;--a-hl:#ffc2b3;--a-s1:#d9725c;--a-s2:#c46150;--a-s3:#ab5143;
+  text-shadow:-.6px -.6px 0 var(--a-hl),1px 1px 0 var(--a-s1),2px 2px 0 var(--a-s1),3px 3px 0 var(--a-s2),4px 4px 0 var(--a-s2),5px 5px 0 var(--a-s3),6px 6px 0 var(--a-s3)}
+.pen{width:80px;height:80px;overflow:visible}
+@media(max-width:600px){
+  .scene{width:min(76vw,420px);aspect-ratio:5/3.4;margin-left:4vw}
+  .stack{transform:translate(-5%,-11%) rotate(-4deg)}
+  .card{padding:22px 24px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Ink: a slight hand wobble and uneven, pressed ink, so doodles match the typed cards. -->
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="4" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale=".35" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1 1.4" result="m"/>
+    <feComposite in="d" in2="m" operator="in"/>
+  </filter>
+</svg>
+<div class="grain" id="grain" aria-hidden="true"></div>
+<main>
+  <h1 class="sr">Creative Strategies Cards</h1>
+  <div class="scene">
+    <div class="stack" id="stack" aria-hidden="true"></div>
+    <div class="c card" id="card">
+      <div class="msg" id="msg"></div>
+    </div>
+  </div>
+  <p class="sr" id="said" aria-live="polite"></p>
+  <div class="btns">
+    <button id="words" type="button" aria-label="Inspire me with words" title="Inspire me with words"><span class="glyph" aria-hidden="true">A</span></button>
+    <button id="doodle" type="button" aria-label="Inspire me with a drawing" title="Inspire me with a drawing">
+      <svg class="pen" viewBox="0 0 80 80" aria-hidden="true">
+        <defs>
+          <linearGradient id="pb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".33" stop-color="#ffd84f"/><stop offset=".34" stop-color="#f5bd1f"/><stop offset=".66" stop-color="#eeb21a"/><stop offset=".67" stop-color="#c98d0c"/><stop offset="1" stop-color="#a87207"/></linearGradient>
+          <linearGradient id="pw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3dcb6"/><stop offset=".5" stop-color="#e2c193"/><stop offset="1" stop-color="#b98f5e"/></linearGradient>
+          <linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f2ee"/><stop offset=".45" stop-color="#c9c6bf"/><stop offset="1" stop-color="#7f7c75"/></linearGradient>
+          <linearGradient id="pe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0b9b1"/><stop offset=".5" stop-color="#d98f86"/><stop offset="1" stop-color="#a9625a"/></linearGradient>
+        </defs>
+        <g transform="rotate(-40 40 40)">
+          <path d="M26 34 L14 37.6 L8 40 L14 42.4 L26 46 Z" fill="url(#pw)"/>
+          <path d="M14 37.6 L8 40 L14 42.4 Z" fill="#2b2a27"/>
+          <path d="M26 34 q-1.2 2 0 4 q-1.2 2 0 4 q-1.2 2 0 4 L60 46 L60 34 Z" fill="url(#pb)"/>
+          <rect x="27" y="34.8" width="32" height=".9" fill="#fff" opacity=".35"/>
+          <rect x="60" y="34" width="7" height="12" fill="url(#pf)"/>
+          <path d="M62.3 34v12M64.7 34v12" stroke="#6f6c66" stroke-width=".5" opacity=".7"/>
+          <path d="M67 34h4.5a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H67Z" fill="url(#pe)"/>
+        </g>
+      </svg>
+    </button>
+  </div>
+</main>
+<script>
+{
+  // ---------- The word deck: original prompts, written for this app (one per line).
+  const PROMPTS = `
+Make the smallest version first.
+Start in the middle.
+Remove the part you're proudest of.
+Work with your other hand.
+What would it look like at dawn?
+Turn it down until it whispers.
+Keep the stain. Make it the subject.
+Describe it to a child in one sentence.
+Swap the foreground and the background.
+Set a timer for ten minutes. Go.
+What is it secretly about?
+Borrow a rule from a different craft.
+Make it worse on purpose, then look closely.
+Name the thing you're avoiding.
+Walk away. Come back with one change.
+Only use what's within reach.
+Exaggerate the quietest detail.
+Leave a gap for someone else to fill.
+Change the scale: tiny, or enormous.
+Make it for exactly one person.
+Undo the last three decisions.
+Find the rhythm, then break it once.
+Trust the first draft for one more hour.
+Make it slower.
+Make it twice as fast.
+Add a rule that feels unfair.
+What would you make if no one would ever see it?
+Take it into a different room.
+Copy yourself from a year ago.
+Let the material decide.
+Finish it badly. Finishing counts.
+Cut it in half. Keep the better half.
+Look at it upside down.
+What is the one word it needs?
+Ask what it wants to be.
+Start again from memory.
+Use a colour you dislike.
+Make the edges the main event.
+Pretend it's already loved. What changes?
+Say it again, differently.
+Remove all the words.
+Explain it out loud, then delete the explanation.
+Follow the accident one step further.
+Draw it with your eyes closed.
+Choose the obvious answer and commit fully.
+What's missing matters more than what's there.
+Turn the problem into a question.
+Make three bad versions, quickly.
+Hum it.
+Give it a title before it's done.
+Imagine finding it in a hundred years.
+Steal the shape of a recipe.
+Stop polishing. Share the rough one.
+Break it into pieces and rearrange.
+Where is the tension? Pull on it.
+Make it lighter.
+Make it heavier.
+Listen to the silence around it.
+Take a walk without your phone.
+Ask someone who doesn't care.
+What would happen if you said yes?
+Write the ending first.
+Use only two tools.
+Let it stay unfinished, for now.
+Begin with the title.
+Make it quieter than you think it should be.
+What if it were made of glass?
+Use the first idea you rejected.
+Do the boring part beautifully.
+Put the important thing in the corner.
+Make it smaller than your hand.
+Write down the rules. Break one.
+What would a beginner do?
+What would a master leave out?
+Make a version for the night.
+Work standing up.
+Change the order of the steps.
+Tell it as a rumour.
+Make it sound like weather.
+Leave one thing crooked.
+What does it smell like?
+Give the villain the best line.
+Make one thing far too big.
+Ask a question you can't answer.
+Start where you got stuck last time.
+Play the best part three times in a row.
+Remove the beginning.
+Remove the ending.
+Give it a sound and a temperature.
+Work in the wrong season.
+Make it out of leftovers.
+Use the cheapest materials you can find.
+Make a map of it.
+Hide something in it, just for you.
+Let someone else choose the colour.
+What would it say if it could talk?
+Make the background the hero.
+Give it a weight you can feel.
+Write it on a napkin.
+Make it fit on a postcard.
+Stretch it until it nearly breaks.
+Find the one honest sentence.
+Make it rhyme with something old.
+Use the wrong tool for the job.
+Go outside and steal a colour.
+Count the parts. Halve the count.
+What is the loudest thing? Lower it.
+Pretend you're being paid a fortune.
+Pretend you're doing it for free.
+Make the mistake on purpose, twice.
+Change one letter.
+Move it two steps to the left.
+Give it more air.
+Fill every space. Then empty half.
+Copy the shape of a leaf.
+Say it before you write it.
+Who would hate this? Listen to them.
+Who would love this? Make more for them.
+Close the door and play.
+Let it be ugly for a while.
+Look for the joke.
+Take the joke seriously.
+Make it feel handmade.
+Make it feel machine-made.
+Pick a single colour and stay there.
+Start with the sound.
+Draw the feeling, not the thing.
+What happens just before this?
+What happens just after this?
+Leave a clue.
+Make the frame part of the picture.
+Try it in the dark.
+Make it with your whole arm.
+Make it with your fingertips.
+Ask: is it true?
+Ask what it costs.
+Imagine it as a building.
+Imagine it as a song.
+Imagine it as a meal.
+Shrink the deadline.
+Ignore the deadline for an hour.
+Throw away the draft. Write it again.
+Keep only what you remember.
+Turn the lights off.
+What did you notice first?
+Use a word you've never used.
+Make it for your younger self.
+Make it for your older self.
+What are you pretending not to know?
+Put two unrelated things side by side.
+List a hundred ideas. Pick the ninety-ninth.
+Let the edges be rough.
+Find the centre. Move it.
+Reverse it.
+Make it from a single line.
+Make it in a single breath.
+What would make it easier on the eye?
+Add a shadow.
+Add a pause.
+Something is too comfortable. Find it.
+Trade places with the viewer.
+What does it want to say no to?
+Wait until tomorrow morning.
+Make it slightly wrong.
+Make it very, very simple.
+Ask for help.
+Do the next small thing.
+Name it after a place.
+Put an animal in it.
+Look at it in a mirror.
+Photograph it. Study the photo.
+Stop explaining.
+Cross out the adjectives.
+Begin with a mistake.
+Trace the outline of something nearby.
+Remove the colour.
+Turn it into a pattern.
+Give it a heartbeat.
+Choose speed over care, just once.
+Choose care over speed, just once.
+Put it somewhere it doesn't belong.
+What is the smallest brave step?
+Make the second idea first.
+Go back to the very first sketch.
+Overdo it. Then pull back.
+Make it so you can't fix it later.
+Sit with it in silence for a minute.
+Write a letter to it.
+What does the space between things want?
+Make it warmer.
+Make it colder.
+Tilt it.
+What if there were only one?
+What if there were a thousand?
+Borrow someone else's tools.
+Do it in public.
+Make it in one sitting.
+Spread it over a week.
+Follow a rule you made as a child.
+Lose the plan.
+Make the boring version. Is it better?
+Get closer.
+Step much further back.
+Name three things it is not.
+Let the light decide.
+What's the first thing to go?
+Keep the scraps.
+Make it heavier at the bottom.
+Write the instructions for it.
+Make it impossible to misunderstand.
+Make it open to every reading.
+Look for what's already working.
+Begin.
+Let one small part shine.
+`.trim().split("\n");
+  const DOODLE_COUNT = 250;
+
+  const $ = id => document.getElementById(id);
+  const msg = $("msg"), card = $("card"), stack = $("stack"), grain = $("grain"), said = $("said");
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const R = (a, b) => a + Math.random() * (b - a);
+  const FPS = 12;
+  const TAU = Math.PI * 2, PI = Math.PI;
+
+  // ---------- Shuffle bag: every card comes up once before any repeats, and never twice in a row.
+  function makeBag(size) {
+    let items = [], last = -1;
+    return {
+      next() {
+        if (!items.length) {
+          items = Array.from({ length: size }, (_, i) => i);
+          for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+          if (items[items.length - 1] === last) items.unshift(items.pop());
+        }
+        return (last = items.pop());
+      },
+      get left() { return items.length; }
+    };
+  }
+  const bags = { words: makeBag(PROMPTS.length), doodle: makeBag(DOODLE_COUNT) };
+
+  // ---------- Doodles. Each doodle number always draws the same picture: it seeds its own random numbers.
+  function seeded(seed) { // mulberry32
+    return () => {
+      seed = (seed + 0x6D2B79F5) | 0;
+      let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // Drawing space is 100 wide by 60 tall, centre (50,30). A stroke is a list of [x,y] points.
+  function makeDoodle(n) {
+    const r = seeded(n * 7919 + 13);
+    const ri = (a, b) => a + r() * (b - a), rint = (a, b) => Math.floor(ri(a, b + 1)), chance = p => r() < p;
+    const S = [], add = (...s) => S.push(...s);
+    const line = (x1, y1, x2, y2) => [[x1, y1], [x2, y2]];
+    const poly = (pts, close) => close ? [...pts, pts[0]] : pts;
+    const arc = (cx, cy, rx, ry, a0, a1, k = 28) => Array.from({ length: k + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / k; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+    const ell = (cx, cy, rx, ry) => arc(cx, cy, rx, ry, 0, TAU + .25, 32); // a hand overshoots a little when it closes a loop
+    const rotEll = (cx, cy, rx, ry, rot) => ell(0, 0, rx, ry).map(([x, y]) => [cx + x * Math.cos(rot) - y * Math.sin(rot), cy + x * Math.sin(rot) + y * Math.cos(rot)]);
+    const quad = (p, c, q, k = 20) => Array.from({ length: k + 1 }, (_, i) => { const t = i / k, u = 1 - t; return [u * u * p[0] + 2 * u * t * c[0] + t * t * q[0], u * u * p[1] + 2 * u * t * c[1] + t * t * q[1]]; });
+    const wave = (x1, x2, y, amp, cyc, ph = 0) => Array.from({ length: 49 }, (_, i) => { const t = i / 48; return [x1 + (x2 - x1) * t, y + amp * Math.sin(ph + t * cyc * TAU)]; });
+    const heart = (cx, cy, s) => Array.from({ length: 61 }, (_, i) => { const t = i / 60 * TAU; return [cx + 16 * Math.sin(t) ** 3 * s, cy - (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) * s]; });
+    const cross = (x, y, s) => add(line(x - s, y, x + s, y), line(x, y - s, x, y + s));
+
+    const subjects = [
+      ["a sun", () => {
+        const rr = ri(7, 10), k = rint(7, 12), o = r() * TAU;
+        add(ell(50, 30, rr, rr));
+        for (let i = 0; i < k; i++) { const a = o + i * TAU / k, l1 = rr + ri(2.5, 4), l2 = rr + ri(7, 12); add(line(50 + l1 * Math.cos(a), 30 + l1 * Math.sin(a), 50 + l2 * Math.cos(a), 30 + l2 * Math.sin(a))); }
+        if (chance(.4)) add(line(47, 27, 47, 28.5), line(53, 27, 53, 28.5), arc(50, 31, 4, 2.5, .15 * PI, .85 * PI, 10));
+      }],
+      ["a cloud", () => {
+        const k = rint(3, 5), w = ri(36, 50), x0 = 50 - w / 2, by = ri(33, 37), bw = w / k, pts = [];
+        for (let i = 0; i < k; i++) pts.push(...arc(x0 + bw * (i + .5), by, bw / 2 * 1.08, bw / 2 * ri(1.1, 1.5) * (1 + .5 * Math.sin(PI * (i + .5) / k)), PI, TAU, 14));
+        pts.push(...quad([x0 + w, by], [50, by + ri(3, 5)], [x0, by], 12).slice(1));
+        add(pts);
+        if (chance(.55)) { const d = rint(3, 6); for (let i = 0; i < d; i++) { const x = x0 + 4 + i * (w - 8) / (d - 1), y = by + ri(5, 8); add(line(x, y, x - 2, y + ri(4, 7))); } }
+      }],
+      ["a house", () => {
+        const w = ri(22, 30), h = ri(14, 20), x0 = 50 - w / 2, b = 50, t = b - h, peak = t - ri(10, 14);
+        add(poly([[x0, t], [x0, b], [x0 + w, b], [x0 + w, t]]), poly([[x0 - 3, t + 1], [50, peak], [x0 + w + 3, t + 1]]));
+        const dw = ri(5, 7), dh = ri(8, 11), dx = x0 + ri(3, w - dw - 3);
+        add(poly([[dx, b], [dx, b - dh], [dx + dw, b - dh], [dx + dw, b]]));
+        if (chance(.75)) { const wx = dx + dw / 2 < 50 ? x0 + w - 9 : x0 + 3, wy = t + 4; add(poly([[wx, wy], [wx + 6, wy], [wx + 6, wy + 6], [wx, wy + 6]], true), line(wx + 3, wy, wx + 3, wy + 6), line(wx, wy + 3, wx + 6, wy + 3)); }
+        if (chance(.5)) { const cx = x0 + w * .72, roof = x => peak + (t + 1 - peak) * Math.abs(x - 50) / (w / 2 + 3); add(poly([[cx, roof(cx)], [cx, peak + 1], [cx + 4, peak + 1], [cx + 4, roof(cx + 4)]])); if (chance(.6)) add(wave(cx + 2, cx + 10, peak - 3, 1.2, 1.5).map(([x, y], i) => [x, y - i * .12])); }
+      }],
+      ["a tree", () => {
+        const tx = 50 + ri(-3, 3), top = ri(31, 36), cr = ri(11, 14), cy = top - cr * .7, bumps = rint(5, 9), pts = [];
+        add(line(tx - 2.5, 52, tx - 2, top), line(tx + 2.5, 52, tx + 2, top));
+        for (let i = 0; i <= 64; i++) { const a = PI / 2 + i / 64 * TAU, rr = cr * (1 + .12 * Math.abs(Math.sin(a * bumps / 2))); pts.push([tx + rr * Math.cos(a), cy + rr * .85 * Math.sin(a)]); }
+        add(pts, line(26, 52, 74, 52));
+        if (chance(.4)) for (let i = 0; i < rint(2, 4); i++) { const x = tx + ri(-cr * .5, cr * .5), y = cy + ri(-cr * .4, cr * .4); add(ell(x, y, 1.4, 1.4)); }
+      }],
+      ["a flower", () => {
+        const cy = ri(17, 21), cr = ri(3, 4.5), k = rint(5, 9), L = ri(7, 10), o = r() * TAU;
+        add(ell(50, cy, cr, cr));
+        for (let i = 0; i < k; i++) { const a = o + i * TAU / k; add(rotEll(50 + (cr + L / 2) * Math.cos(a), cy + (cr + L / 2) * Math.sin(a), L / 2, L / 4.2, a)); }
+        const sx = 50 + ri(-4, 4), sy = cy + cr + L * .95;
+        add(quad([50, sy], [50 + ri(-6, 6), (sy + 55) / 2], [sx, 55]));
+        if (chance(.8)) { const ly = (sy + 55) / 2 + 2, side = chance(.5) ? 1 : -1; add(rotEll(50 + side * 5, ly, 5, 2, side * -.5)); }
+      }],
+      ["a star", () => {
+        const k = rint(5, 7), ro = ri(14, 18), rn = ro * ri(.42, .5), pts = [];
+        for (let i = 0; i < k * 2; i++) { const a = -PI / 2 + i * PI / k, rr = i % 2 ? rn : ro; pts.push([50 + rr * Math.cos(a), 31 + rr * Math.sin(a)]); }
+        add(poly(pts, true));
+        for (let i = 0; i < rint(0, 3); i++) cross(chance(.5) ? ri(14, 26) : ri(74, 86), ri(10, 50), ri(1.5, 3));
+      }],
+      ["a moon", () => {
+        const cx = 46, ro = ri(14, 17), t0 = ri(.9, 1.2), ex = cx + ro * Math.cos(t0), ey = 30 - ro * Math.sin(t0);
+        const c2 = ex + ri(2, 5), r2 = Math.hypot(ex - c2, ey - 30), th = Math.atan2(ey - 30, ex - c2);
+        add(arc(cx, 30, ro, ro, -t0, t0 - TAU, 32), arc(c2, 30, r2, r2, th, -th - TAU, 28));
+        for (let i = 0; i < rint(1, 3); i++) cross(ri(62, 84), ri(10, 50), ri(1.5, 2.5));
+      }],
+      ["mountains", () => {
+        const k = rint(2, 3), step = 80 / (k * 2), pts = [[10, 50]];
+        let x = 10;
+        for (let i = 0; i < k; i++) { x += step; pts.push([x, ri(12, 28)]); x += step; pts.push([x, i === k - 1 ? 50 : ri(36, 44)]); }
+        add(pts);
+        for (let i = 1; i < pts.length - 1; i += 2) if (chance(.6)) {
+          const [px, py] = pts[i], a = pts[i - 1], b = pts[i + 1], lx = px + (a[0] - px) * .3, ly = py + (a[1] - py) * .3, rx = px + (b[0] - px) * .3, ry = py + (b[1] - py) * .3;
+          add([[lx, ly], [px - 1.5, ly + 2], [px + 1, ly - .5], [px + 3, ry + 1.5], [rx, ry]]);
+        }
+        if (chance(.5)) add(ell(ri(76, 86), 9, 3.5, 3.5));
+      }],
+      ["waves", () => {
+        const k = rint(2, 4);
+        for (let i = 0; i < k; i++) add(wave(ri(14, 22), ri(78, 86), 18 + i * ri(8, 10), ri(2, 4), ri(2.5, 4.5), r() * TAU));
+      }],
+      ["a sailing boat", () => {
+        const top = ri(9, 13), mx = 50 + ri(-3, 3);
+        add(poly([[30, 39], [70, 39], [63, 47], [37, 47]], true), line(mx, 39, mx, top));
+        add(poly([[mx, top + 1], [mx, 36], [mx + ri(13, 17), 36]], true));
+        if (chance(.5)) add(poly([[mx - 1, top + 5], [mx - 1, 36], [mx - ri(9, 12), 36]], true));
+        if (chance(.5)) add(poly([[mx, top], [mx + 5, top + 1.5], [mx, top + 3]]));
+        add(wave(18, 82, 51, 1.4, 4, r() * TAU));
+      }],
+      ["a cup", () => {
+        const x0 = ri(36, 40), x1 = 100 - x0, top = ri(25, 29), b = 48, k = rint(1, 3);
+        add(poly([[x0, top], [x0 + 2, b], [x1 - 2, b], [x1, top]]), ell(50, top, (x1 - x0) / 2, 2));
+        add(arc(x1 - 1, (top + b) / 2, ri(5, 7), ri(5, 7), -.45 * PI, .45 * PI, 16));
+        for (let i = 0; i < k; i++) { const sx = 50 + (i - (k - 1) / 2) * 6, ph = r() * TAU; add(Array.from({ length: 21 }, (_, j) => [sx + 1.6 * Math.sin(ph + j / 20 * 1.6 * TAU), top - 3 - j / 20 * 12])); }
+        if (chance(.5)) add(arc(50, b, (x1 - x0) / 2 + 8, 3, 0, PI, 18));
+      }],
+      ["a light bulb", () => {
+        const cy = ri(21, 24), rb = ri(10, 12), lx = 50 - .53 * rb, ly = cy + .85 * rb, by = cy + rb + 5;
+        add(arc(50, cy, rb, rb, .68 * PI, 2.32 * PI, 36), line(lx, ly, 46, by), line(100 - lx, ly, 54, by));
+        for (let i = 0; i < 3; i++) add(line(45.5, by + i * 2.4, 54.5, by + i * 2.4));
+        if (chance(.6)) add([[46, ly], [47, cy + 1], [48.5, cy + 4], [50, cy + 1], [51.5, cy + 4], [53, cy + 1], [54, ly]]);
+        if (chance(.6)) { const k = rint(5, 7); for (let i = 0; i < k; i++) { const a = PI + .25 + i * (PI - .5) / (k - 1), l1 = rb + 3, l2 = rb + ri(6, 8); add(line(50 + l1 * Math.cos(a), cy + l1 * Math.sin(a), 50 + l2 * Math.cos(a), cy + l2 * Math.sin(a))); } }
+      }],
+      ["a heart", () => {
+        add(heart(50, 28, ri(1.05, 1.3)));
+        if (chance(.4)) add(line(22, 47, 78, 13), poly([[72, 13.5], [78, 13], [76.5, 18.5]]), line(22, 47, 20, 43), line(22, 47, 26, 48.5));
+      }],
+      ["an eye", () => {
+        const w = ri(20, 26), h = ri(9, 12), ir = Math.min(h - 1, ri(6, 8));
+        add(quad([50 - w, 30], [50, 30 - h * 2], [50 + w, 30]), quad([50 - w, 30], [50, 30 + h * 2], [50 + w, 30]), ell(50, 30, ir, ir), ell(50, 30, ir * .4, ir * .4));
+        if (chance(.6)) for (let i = 1; i <= 5; i++) { const t = i / 6, u = 1 - t, x = u * u * (50 - w) + 2 * u * t * 50 + t * t * (50 + w), y = 30 - 2 * u * t * h * 2, dx = x - 50, dy = y - 34, l = Math.hypot(dx, dy); add(line(x, y, x + dx / l * 4, y + dy / l * 4)); }
+      }],
+      ["a fish", () => {
+        const cx = ri(44, 47), rx = ri(15, 18), ry = ri(8, 10), tx = cx + rx - 1, tl = ri(10, 13);
+        add(ell(cx, 30, rx, ry), poly([[tx, 30], [tx + tl, 30 - ri(7, 9)], [tx + tl, 30 + ri(7, 9)]], true), ell(cx - rx * .55, 28, 1.3, 1.3));
+        add(arc(cx - rx * .25, 30, 4, ry * .7, -.4 * PI, .4 * PI, 12));
+        if (chance(.6)) for (let i = 0; i < rint(1, 3); i++) { const s = 1.2 + i * .7; add(ell(cx - rx - 4 - i * 3, 22 - i * 6, s, s)); }
+      }],
+      ["birds", () => {
+        const k = rint(2, 5);
+        for (let i = 0; i < k; i++) {
+          const x = 20 + (i + ri(.2, .8)) * 60 / k, y = ri(14, 46), w = ri(5, 10) * (k > 3 ? .8 : 1), h = w * ri(.4, .7);
+          add([...quad([x - w, y], [x - w / 2, y - h * 2], [x, y], 10), ...quad([x, y], [x + w / 2, y - h * 2], [x + w, y], 10).slice(1)]);
+        }
+      }],
+      ["balloons", () => {
+        const k = rint(1, 3);
+        for (let i = 0; i < k; i++) {
+          const bx = 50 + (i - (k - 1) / 2) * ri(15, 18), by = ri(15, 21), rx = ri(6, 8), ry = rx * 1.25, sy = by + ry + 2;
+          add(ell(bx, by, rx, ry), poly([[bx - 1.5, sy], [bx, by + ry], [bx + 1.5, sy]], true));
+          add(Array.from({ length: 31 }, (_, j) => { const t = j / 30; return [bx + Math.sin(t * 9 + i) * 1.5 + (50 - bx) * t * .6, sy + t * (55 - sy)]; }));
+        }
+      }],
+      ["a leaf", () => {
+        const a = [ri(26, 32), ri(42, 46)], b = [ri(68, 74), ri(14, 18)], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, wd = L * ri(.3, .42);
+        add(quad(a, [mx + nx * wd, my + ny * wd], b), quad(a, [mx - nx * wd, my - ny * wd], b), line(a[0] - 6, a[1] + 4, b[0] - 2, b[1] + 1.5));
+        const k = rint(3, 5);
+        for (let i = 1; i <= k; i++) { const t = i / (k + 1), px = a[0] + dx * t, py = a[1] + dy * t, v = wd * .42 * (1 - Math.abs(t - .5)); for (const s of [1, -1]) add(line(px, py, px + nx * v * s + dx / L * 4, py + ny * v * s + dy / L * 4)); }
+      }],
+      ["a mushroom", () => {
+        const cy = ri(28, 32), rx = ri(16, 20), ry = ri(12, 15), sw = ri(5, 7);
+        add([...arc(50, cy, rx, ry, PI, TAU, 30), [50 - rx, cy]], line(50 - sw, cy, 50 - sw - 1, 50), line(50 + sw, cy, 50 + sw + 1, 50), line(30, 50, 70, 50));
+        for (let i = 0; i < rint(2, 5); i++) { const s = ri(1.5, 2.6); add(ell(50 + ri(-rx * .45, rx * .45), cy - ri(4, ry * .5), s, s)); }
+      }],
+      ["a cactus", () => {
+        const w = ri(5, 6.5), top = ri(10, 14), b = 50;
+        add([[50 - w, b], ...arc(50, top + w, w, w, PI, TAU, 12), [50 + w, b]]);
+        const arm = (s, ay) => { const ox = 50 + s * w, far = ox + s * 9, near = ox + s * 5, up = ay - ri(7, 10); add([[ox, ay + 3], [far, ay + 3], [far, up], ...arc((far + near) / 2, up, 2, 2, s > 0 ? 0 : PI, s > 0 ? -PI : TAU, 8), [near, ay - 1], [ox, ay - 1]]); };
+        arm(-1, ri(26, 34));
+        if (chance(.8)) arm(1, ri(22, 30));
+        add(line(30, b, 70, b));
+        if (chance(.5)) for (let i = 0; i < 4; i++) { const y = top + 8 + i * 7; add(line(50 - 1, y, 50 + 1, y - 1)); }
+      }],
+      ["a spiral", () => {
+        const turns = ri(2.2, 3.8), ro = ri(14, 18), o = r() * TAU, dir = chance(.5) ? 1 : -1, k = Math.round(turns * 28);
+        add(Array.from({ length: k + 1 }, (_, i) => { const t = i / k, a = o + dir * t * turns * TAU; return [50 + ro * t * Math.cos(a) * 1.15, 30 + ro * t * Math.sin(a)]; }));
+      }],
+      ["a face", () => {
+        const rf = ri(15, 18), e = rint(0, 2), m = rint(0, 3);
+        add(ell(50, 30, rf, rf * ri(.95, 1.05)));
+        if (e === 0) add(ell(44, 26, 1.1, 1.1), ell(56, 26, 1.1, 1.1));
+        else if (e === 1) add(line(44, 24, 44, 28), line(56, 24, 56, 28));
+        else add(arc(44, 27, 2.5, 2, PI, TAU, 8), arc(56, 27, 2.5, 2, PI, TAU, 8));
+        if (m === 0) add(arc(50, 32, 8, 6, .15 * PI, .85 * PI, 16));
+        else if (m === 1) add(line(44, 38, 56, 38));
+        else if (m === 2) add(ell(50, 38, 2.5, 3));
+        else add([...arc(50, 33, 8, 6, 0, PI, 16), [58, 33]]);
+        if (chance(.4)) for (let i = -1; i <= 1; i++) add(quad([50 + i * 4, 30 - rf + 1], [50 + i * 4 + 3, 30 - rf - 3], [50 + i * 4 + 1, 30 - rf - 6], 8));
+      }],
+      ["a kite", () => {
+        const cx = ri(42, 48), top = 7, mid = ri(19, 23), bot = ri(38, 42), w = ri(11, 14), ex = ri(70, 82);
+        add(poly([[cx, top], [cx + w, mid], [cx, bot], [cx - w, mid]], true), line(cx, top, cx, bot), line(cx - w, mid, cx + w, mid));
+        const tail = Array.from({ length: 31 }, (_, i) => { const t = i / 30; return [cx + (ex - cx) * t, bot + (55 - bot) * t + 2.5 * Math.sin(t * 2.5 * TAU)]; });
+        add(tail);
+        for (const t of [.3, .6, .9].slice(0, rint(2, 3))) { const [x, y] = tail[Math.round(t * 30)]; add(line(x - 2, y - 2, x + 2, y + 2), line(x - 2, y + 2, x + 2, y - 2)); }
+      }],
+      ["an umbrella", () => {
+        const cy = ri(24, 27), rx = ri(20, 24), ry = ri(13, 16), k = rint(3, 5), pts = arc(50, cy, rx, ry, PI, TAU, 30);
+        for (let i = 0; i < k; i++) { const x1 = 50 + rx - i * 2 * rx / k, x2 = x1 - 2 * rx / k; pts.push(...arc((x1 + x2) / 2, cy, rx / k, ri(2, 3), 0, -PI, 10).slice(1)); }
+        add(pts, line(50, cy - ry, 50, cy - ry - 3), line(50, cy - ry, 50, cy + 18), arc(47, cy + 18, 3, 3, 0, PI, 10));
+        if (chance(.7)) for (let i = 1; i < k; i++) { const jx = 50 + rx - i * 2 * rx / k; add(quad([50, cy - ry], [(50 + jx) / 2 + (jx - 50) * .3, cy - ry * .5], [jx, cy], 12)); }
+      }],
+      ["a rocket", () => {
+        const w = ri(6, 8), top = ri(6, 9), b = ri(38, 41);
+        add([[50 - w, b], [50 - w, top + 12], ...quad([50 - w, top + 12], [50 - w, top + 2], [50, top], 10).slice(1), ...quad([50, top], [50 + w, top + 2], [50 + w, top + 12], 10).slice(1), [50 + w, b], [50 - w, b]]);
+        add(ell(50, top + 16, 3, 3), poly([[50 - w, b - 8], [50 - w - 6, b + 3], [50 - w, b]]), poly([[50 + w, b - 8], [50 + w + 6, b + 3], [50 + w, b]]));
+        add([[46, b + 1], [48, b + ri(7, 10)], [50, b + 3], [52, b + ri(7, 10)], [54, b + 1]]);
+        for (let i = 0; i < rint(0, 3); i++) cross(chance(.5) ? ri(18, 32) : ri(68, 82), ri(10, 40), ri(1.2, 2.2));
+      }],
+      ["a snail", () => {
+        const cx = ri(42, 46), cy = ri(27, 30), ro = ri(11, 13), turns = 2.4, k = 70, by = cy + ro + 1, hx = cx + ro + 12;
+        add(Array.from({ length: k + 1 }, (_, i) => { const t = 1 - i / k, a = -PI / 2 + t * turns * TAU; return [cx + ro * t * Math.cos(a), cy + ro * t * Math.sin(a)]; }));
+        add(line(cx - ro - 6, by, hx - 1, by), quad([hx - 1, by], [hx + 4, by - 2], [hx, by - 8], 10), quad([hx, by - 8], [hx - 5, by - 6], [cx + ro + 1, by - 3], 10));
+        add(line(hx, by - 8, hx + 2, by - 15), line(hx + 1, by - 7, hx + 6, by - 12), ell(hx + 2, by - 15.5, .8, .8), ell(hx + 6.3, by - 12.4, .8, .8));
+      }],
+      ["an apple", () => {
+        const ra = ri(14, 16), cy = 32, pts = [];
+        for (let i = 0; i <= 64; i++) { const a = -PI / 2 + i / 64 * TAU, rr = ra * (1 + .06 * Math.cos(2 * a)), d = Math.min(i, 64 - i) / 64 * TAU; pts.push([50 + rr * Math.cos(a) * 1.05, cy + rr * Math.sin(a) + 4 * Math.exp(-d * d * 12)]); }
+        add(pts, line(50, cy - ra + 4, 50 + ri(1, 3), cy - ra - 5), rotEll(56, cy - ra - 2, 4.5, 1.8, -.5));
+        if (chance(.5)) add(arc(50, cy, ra * .7, ra * .7, 1.15 * PI, 1.4 * PI, 8));
+      }],
+      ["a key", () => {
+        const bx = ri(28, 32), r1 = ri(7, 9), ex = ri(72, 78);
+        add(ell(bx, 30, r1, r1));
+        if (chance(.6)) add(ell(bx, 30, r1 * .35, r1 * .35));
+        add(line(bx + r1, 30, ex, 30));
+        for (let i = 0; i < rint(2, 3); i++) { const x = ex - 1 - i * ri(4, 5); add(line(x, 30, x, 30 + ri(4, 7))); }
+      }],
+      ["an envelope", () => {
+        const x0 = ri(26, 30), x1 = 100 - x0, y0 = ri(16, 19), y1 = ri(43, 46), my = (y0 + y1) / 2 + ri(1, 4);
+        add(poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true), poly([[x0, y0], [50, my], [x1, y0]]));
+        if (chance(.5)) add(heart(50, my + 6, .22));
+        if (chance(.4)) add(line(x0, y1, 43, my - 3), line(x1, y1, 57, my - 3));
+      }],
+      // Abstract marks: these share the typewriter's world of dots, dashes and lines.
+      ["circles inside circles", () => {
+        const k = rint(3, 5), cx = 50 + ri(-3, 3), step = ri(3.5, 5);
+        for (let i = 0; i < k; i++) { const rr = 4 + i * step; add(ell(cx + ri(-1.5, 1.5), 30 + ri(-1, 1), rr, rr)); }
+      }],
+      ["a scribble", () => {
+        const a = rint(2, 4), b = rint(3, 5), p = r() * TAU, q = r() * TAU;
+        add(Array.from({ length: 161 }, (_, i) => { const t = i / 160 * TAU; return [50 + 20 * Math.sin(a * t + p) + 5 * Math.sin(7 * t), 30 + 13 * Math.sin(b * t + q) + 4 * Math.cos(5 * t)]; }));
+      }],
+      ["a field of dots", () => {
+        const cols = rint(4, 7), rows = rint(3, 4), gx = ri(6, 8), gy = ri(6, 8), odd = rint(0, cols * rows - 1);
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const s = j * cols + i === odd ? 2.2 : .6; add(ell(50 + (i - (cols - 1) / 2) * gx, 30 + (j - (rows - 1) / 2) * gy, s, s)); }
+      }],
+      ["a zigzag", () => {
+        const k = rint(5, 9), h = ri(6, 12), n2 = rint(1, 2), gap = ri(9, 12);
+        for (let l = 0; l < n2; l++) { const y = 30 + (l - (n2 - 1) / 2) * gap; add(Array.from({ length: k + 1 }, (_, i) => [18 + 64 * i / k, y + (i % 2 ? -h / 2 : h / 2)])); }
+      }],
+      ["three overlapping circles", () => {
+        const rr = ri(10, 13), d = rr * ri(.55, .7), o = r() * TAU;
+        for (let i = 0; i < 3; i++) { const a = o + i * TAU / 3; add(ell(50 + d * Math.cos(a), 31 + d * Math.sin(a), rr, rr)); }
+      }],
+      ["a hatched square", () => {
+        const s = ri(26, 34), x0 = 50 - s / 2, y0 = 30 - s / 2, gap = ri(4.5, 6.5), flip = chance(.5);
+        add(poly([[x0, y0], [x0 + s, y0], [x0 + s, y0 + s], [x0, y0 + s]], true));
+        for (let x = -s + gap; x < s; x += gap) {
+          const u0 = Math.max(0, x), u1 = Math.min(s, s + x), X = u => flip ? x0 + s - u : x0 + u;
+          add(line(X(u0), y0 + u0 - x, X(u1), y0 + u1 - x));
+        }
+      }],
+      ["a line and a dot", () => {
+        const y = ri(34, 40), s = ri(1.4, 2.2);
+        add(quad([16, y], [50, y + ri(-4, 4)], [84, y]), ell(ri(25, 75), y - ri(10, 18), s, s));
+      }],
+      ["a broken line", () => {
+        const odd = rint(2, 4);
+        let x = 14, i = 0;
+        while (x < 80) { const e = Math.min(86, x + ri(4, 12)), off = i === odd ? ri(4, 7) * (chance(.5) ? 1 : -1) : 0; add(line(x, 30 + off, e, 30 + off)); x = e + ri(2.5, 4); i++; }
+      }],
+      ["stacked lines", () => {
+        const k = rint(4, 7), gap = ri(4, 5.5), align = rint(0, 2);
+        for (let i = 0; i < k; i++) { const len = ri(14, 52), y = 30 + (i - (k - 1) / 2) * gap, x1 = align === 0 ? 24 : align === 1 ? 50 - len / 2 : 76 - len; add(line(x1, y, x1 + len, y)); }
+      }],
+      ["a constellation", () => {
+        const k = rint(5, 7), pts = Array.from({ length: k }, (_, i) => [18 + i * 64 / (k - 1) + ri(-4, 4), ri(12, 48)]);
+        pts.forEach(([x, y]) => add(ell(x, y, 1, 1)));
+        add(pts);
+      }],
+      ["a square spiral", () => {
+        const step = ri(3.6, 4.4), dirs = [[1, 0], [0, -1], [-1, 0], [0, 1]], k = rint(9, 12), pts = [[50, 30]];
+        let x = 50, y = 30;
+        for (let i = 0; i < k; i++) { const L = step * (Math.floor(i / 2) + 1); x += dirs[i % 4][0] * L; y += dirs[i % 4][1] * L; pts.push([x, y]); }
+        add(pts);
+      }],
+      ["a triangle and a circle", () => {
+        const tr = ri(14, 18), cx = ri(42, 48), cr = ri(8, 11);
+        add(poly([0, 1, 2].map(i => { const a = -PI / 2 + i * TAU / 3; return [cx + tr * Math.cos(a), 34 + tr * Math.sin(a)]; }), true), ell(cx + ri(10, 16), 34 + ri(-6, 4), cr, cr));
+      }],
+      ["a paper plane", () => {
+        const nose = [ri(72, 78), ri(15, 19)], tail = [ri(26, 30), ri(30, 34)], low = [ri(44, 48), ri(44, 48)], fold = [ri(45, 49), ri(33, 36)];
+        add(poly([nose, tail, fold], true), poly([fold, low, nose]));
+        const dx = tail[0] - nose[0], dy = tail[1] - nose[1], L = Math.hypot(dx, dy);
+        for (let i = 1; i <= rint(2, 4); i++) { const sx = tail[0] + dx / L * (i * 6 - 2), sy = tail[1] + dy / L * (i * 6 - 2) + 6; add(line(sx, sy, sx + dx / L * 3, sy + dy / L * 3)); }
+      }]
+    ];
+
+    const [name, draw] = subjects[(n - 1) % subjects.length];
+    draw();
+
+    // Tilt and size each doodle a little differently, then turn every stroke into a soft, hand-wobbled line.
+    const rot = ri(-.12, .12), sc = ri(.9, 1.06), cs = Math.cos(rot) * sc, sn = Math.sin(rot) * sc;
+    const place = ([x, y]) => [50 + (x - 50) * cs - (y - 30) * sn, 30 + (x - 50) * sn + (y - 30) * cs];
+    const resample = pts => {
+      const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+        for (let j = 1; j <= k; j++) out.push([ax + (bx - ax) * j / k, ay + (by - ay) * j / k]);
+      }
+      return out;
+    };
+    const rough = (pts, j, ox = 0, oy = 0) => {
+      const p = pts.map(([x, y], i) => [x + ox + (i ? ri(-j, j) : 0), y + oy + (i ? ri(-j, j) : 0)]);
+      let d = "M" + p[0][0].toFixed(2) + " " + p[0][1].toFixed(2);
+      for (let i = 1; i < p.length - 1; i++) d += " Q" + p[i][0].toFixed(2) + " " + p[i][1].toFixed(2) + " " + ((p[i][0] + p[i + 1][0]) / 2).toFixed(2) + " " + ((p[i][1] + p[i + 1][1]) / 2).toFixed(2);
+      const e = p[p.length - 1];
+      return d + " L" + e[0].toFixed(2) + " " + e[1].toFixed(2);
+    };
+    const strokes = S.map(s => { const p = resample(s.map(place)); return { main: rough(p, .28), ghost: rough(p, .55, ri(-.35, .35), ri(-.35, .35)) }; });
+    return { name, strokes };
+  }
+
+  // ---------- The stack gets thinner as a deck is used up, and fills again on reshuffle.
+  function buildStack(kind) {
+    const n = 2 + Math.ceil(bags[kind].left / 16);
+    let h = "";
+    for (let i = 0; i < n; i++) {
+      const k = n - 1 - i; // 0 = top card, drawn last so it sits in front
+      h += '<div class="c" style="transform:translate(' + R(-.6, .6).toFixed(2) + 'px,' + (k * 1.6).toFixed(1) + 'px) rotate(' + R(-.5, .5).toFixed(2) + 'deg)"></div>';
+    }
+    stack.innerHTML = h;
+  }
+
+  // ---------- What is being typed or drawn right now.
+  let job = null;
+
+  function showWords(i) {
+    const text = PROMPTS[i], chars = [];
+    msg.textContent = "";
+    text.split(" ").forEach((wd, wi, all) => {
+      const w = document.createElement("span");
+      w.className = "w";
+      for (const ch of wd) {
+        const s = document.createElement("span");
+        s.className = "ch";
+        s.textContent = ch;
+        s.style.setProperty("--o", R(.9, 1).toFixed(2));          // uneven ink, like a real press
+        s.style.setProperty("--y", R(-.7, .7).toFixed(2) + "px"); // letters sit a touch off the line
+        w.appendChild(s);
+        chars.push(s);
+      }
+      msg.appendChild(w);
+      if (wi < all.length - 1) { msg.append(" "); chars.push(null); } // a space costs a keystroke but shows nothing
+    });
+    said.textContent = text;
+    job = { kind: "words", chars, typed: 0, pause: 1, hit: null };
+    if (still.matches) { chars.forEach(c => c && c.classList.add("on")); job.typed = chars.length; }
+  }
+
+  function showDoodle(i) {
+    const d = makeDoodle(i + 1);
+    msg.innerHTML = '<svg class="pic" viewBox="0 0 100 60" aria-hidden="true"><g filter="url(#ink)">' +
+      d.strokes.map(s => '<path class="g" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="' + s.ghost + '"/>' +
+                         '<path class="m" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1" d="' + s.main + '"/>').join("") + "</g></svg>";
+    const paths = [...msg.querySelectorAll("path")], strokes = [];
+    for (let k = 0; k < paths.length; k += 2) strokes.push([paths[k], paths[k + 1]]);
+    said.textContent = "An ink doodle of " + d.name + ".";
+    // Each doodle takes about two seconds, however many strokes it has.
+    job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.12, strokes.length / 24) };
+    if (still.matches) job.drawn = strokes.length;
+    paintDoodle();
+  }
+  function paintDoodle() {
+    job.strokes.forEach((pair, k) => { const off = String(1 - Math.min(1, Math.max(0, job.drawn - k))); pair.forEach(p => p.setAttribute("stroke-dashoffset", off)); });
+  }
+
+  // ---------- One step per frame at 12 fps. The typewriter strikes one to three keys (about 24 a second),
+  // with a short beat after punctuation; the pencil moves on through its strokes.
+  function step() {
+    if (!job) return;
+    if (job.kind === "doodle") {
+      if (job.drawn < job.strokes.length) { job.drawn = Math.min(job.strokes.length, job.drawn + job.speed); paintDoodle(); }
+      return;
+    }
+    if (job.hit) { job.hit.classList.remove("hit"); job.hit = null; }
+    if (job.typed >= job.chars.length) return;
+    if (job.pause > 0) { job.pause--; return; }
+    let keys = 1 + (Math.random() < .65) + (Math.random() < .3);
+    while (keys-- > 0 && job.typed < job.chars.length) {
+      const c = job.chars[job.typed++];
+      if (!c) continue;
+      if (job.hit) job.hit.classList.remove("hit");
+      c.classList.add("on", "hit");
+      job.hit = c;
+      if (/[.,?:!]/.test(c.textContent)) { job.pause = 2; break; }
+    }
+  }
+
+  // The 12 fps heartbeat: film grain shifts on the table every frame, and the card work moves on.
+  setInterval(() => {
+    if (document.hidden) return; // nothing to animate when the tab is in the background
+    if (!still.matches) grain.style.transform = "translate(" + Math.round(R(-50, 50)) + "px," + Math.round(R(-50, 50)) + "px)";
+    step();
+  }, 1000 / FPS);
+
+  // ---------- Deal: the old card is flicked away, then a new one snaps off the top of the stack.
+  let busy = false;
+  const rest = getComputedStyle(card).getPropertyValue("--rest").trim() || "none";
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  async function deal(kind, first) {
+    if (busy) return;
+    busy = true;
+    const i = bags[kind].next();
+    if (!still.matches && !first) {
+      // Flick away: a small wind-up back, then a fast throw off to the right.
+      const out = card.animate([{ transform: rest, opacity: 1 }, { transform: "translate(85%,22%) rotate(26deg)", opacity: 0 }],
+        { duration: 300, easing: "cubic-bezier(.6,-.45,.8,.45)", fill: "forwards" });
+      await out.finished.catch(() => {});
+      msg.textContent = ""; job = null;
+      out.cancel();
+    }
+    msg.textContent = ""; job = null;
+    buildStack(kind);
+    if (!still.matches) {
+      // Deal: snaps off the stack and overshoots a touch before it settles.
+      card.animate([{ transform: getComputedStyle(stack).transform }, { transform: rest }], { duration: 460, easing: "cubic-bezier(.17,1.45,.4,1)" });
+      await wait(first ? 160 : 320);
+    }
+    (kind === "words" ? showWords : showDoodle)(i);
+    busy = false;
+  }
+
+  $("words").addEventListener("click", () => deal("words"));
+  $("doodle").addEventListener("click", () => deal("doodle"));
+  deal("words", true);
+}
+</script>
+</body>
+</html>
