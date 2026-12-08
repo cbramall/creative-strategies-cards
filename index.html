@@ -55,6 +55,18 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .stack,.card{transition:translate .3s cubic-bezier(.3,1.5,.5,1)}
 @media(hover:hover){.scene:hover .stack{translate:0 -5px}.scene:hover .card{translate:0 -2px}}
 .scene:focus-visible .card{outline:2px dashed var(--red);outline-offset:8px}
+/* Copy: a small hand-drawn icon in warm brown, in the card's lower-right corner. It appears once the card is finished. */
+.copy{position:absolute;z-index:2;right:4px;bottom:4px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;font-family:inherit;
+  color:#8a5a3b;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s,transform .2s;-webkit-tap-highlight-color:transparent}
+.copy.show{opacity:.8;pointer-events:auto}
+.copy.show:hover{opacity:1;transform:translateY(-1px)}
+.copy:focus{outline:none}
+.copy:focus-visible{outline:2px dashed #8a5a3b;outline-offset:-6px;border-radius:10px}
+.copy svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.copy .tick,.copy.done .sheets{display:none}
+.copy.done .tick{display:inline}
+.note{position:absolute;right:42px;bottom:13px;font-size:12px;color:#8a5a3b;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.copy.done .note{opacity:1}
 .hint{margin:0;font-size:13px;color:#a19d95;transition:opacity .5s}
 .hint.gone{opacity:0}
 @media(max-width:600px){
@@ -80,6 +92,14 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
     <div class="stack" id="stack" aria-hidden="true"></div>
     <div class="c card" id="card">
       <div class="msg" id="msg"></div>
+      <button class="copy" id="copy" type="button" aria-label="Copy this card" title="Copy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="sheets" d="M8.1 7.6 V4.4 Q13.9 3.9 19.7 4.3 Q20.1 10 19.8 15.8 H16.3"/>
+          <path class="sheets" d="M4.3 8.3 Q10 7.8 15.8 8.2 Q16.2 14 15.9 19.8 Q10.1 20.2 4.2 19.9 Q3.8 14.1 4.3 8.3 Z"/>
+          <path class="tick" d="M5 12.6 Q7.6 14.8 9.9 17.1 Q14 11.4 19.2 6.4"/>
+        </svg>
+        <span class="note" id="note">Copied</span>
+      </button>
     </div>
   </div>
   <p class="sr" id="said" aria-live="polite"></p>
@@ -557,7 +577,7 @@ Let it stay strange.
   const DOODLE_COUNT = 500;
 
   const $ = id => document.getElementById(id);
-  const msg = $("msg"), card = $("card"), stack = $("stack"), said = $("said");
+  const msg = $("msg"), copyBtn = $("copy"), note = $("note"), card = $("card"), stack = $("stack"), said = $("said");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
   const R = (a, b) => a + Math.random() * (b - a);
   const FPS = 12;
@@ -1163,7 +1183,7 @@ Let it stay strange.
       if (wi < all.length - 1) { msg.append(" "); chars.push(null); } // a space costs a keystroke but shows nothing
     });
     said.textContent = text;
-    job = { kind: "words", chars, typed: 0, pause: 1, hit: null };
+    job = { kind: "words", chars, typed: 0, pause: 1, hit: null, text };
     if (still.matches) { chars.forEach(c => c && c.classList.add("on")); job.typed = chars.length; }
   }
 
@@ -1176,7 +1196,7 @@ Let it stay strange.
     for (let k = 0; k < paths.length; k += 2) strokes.push([paths[k], paths[k + 1]]);
     said.textContent = "An ink doodle of " + d.name + ".";
     // Each doodle takes about two seconds, however many strokes it has.
-    job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.12, strokes.length / 24) };
+    job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.12, strokes.length / 24), doodle: d };
     if (still.matches) job.drawn = strokes.length;
     paintDoodle();
   }
@@ -1186,8 +1206,10 @@ Let it stay strange.
 
   // ---------- One step per frame at 12 fps. The typewriter strikes one to three keys (about 24 a second),
   // with a short beat after punctuation; the pencil moves on through its strokes.
+  const isDone = j => j.kind === "doodle" ? j.drawn >= j.strokes.length : j.typed >= j.chars.length;
   function step() {
     if (!job) return;
+    if (isDone(job)) copyBtn.classList.add("show");
     if (job.kind === "doodle") {
       if (job.drawn < job.strokes.length) { job.drawn = Math.min(job.strokes.length, job.drawn + job.speed); paintDoodle(); }
       return;
@@ -1225,10 +1247,10 @@ Let it stay strange.
       const out = card.animate([{ transform: rest, opacity: 1 }, { transform: "translate(85%,22%) rotate(26deg)", opacity: 0 }],
         { duration: 300, easing: "cubic-bezier(.6,-.45,.8,.45)", fill: "forwards" });
       await out.finished.catch(() => {});
-      msg.textContent = ""; job = null;
+      msg.textContent = ""; job = null; copyBtn.classList.remove("show", "done");
       out.cancel();
     }
-    msg.textContent = ""; job = null;
+    msg.textContent = ""; job = null; copyBtn.classList.remove("show", "done");
     buildStack(kind);
     if (!still.matches) {
       // Deal: snaps off the stack and overshoots a touch before it settles.
@@ -1238,6 +1260,72 @@ Let it stay strange.
     (kind === "words" ? showWords : showDoodle)(i);
     busy = false;
   }
+
+
+  // ---------- Copy: words go to the clipboard as text; a doodle goes as a PNG picture on paper.
+  // Inside some embeds (Notion, for one) the browser blocks the clipboard, so there are fallbacks:
+  // an older copy method for text, and a download for pictures.
+  const INK = "#161513", PAPER = "#f3f0e8";
+  function doodleSVG(d) {
+    const f = document.getElementById("ink").outerHTML;
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 100 60"><defs>' + f + '</defs>' +
+      '<rect x="-10" y="-10" width="120" height="80" fill="' + PAPER + '"/><g transform="translate(15 9) scale(.7)" fill="none" stroke="' + INK + '" stroke-linecap="round" stroke-linejoin="round"><g filter="url(#ink)">' +
+      d.strokes.map(s => '<path d="' + s.ghost + '" stroke-width=".3" opacity=".22"/><path d="' + s.main + '" stroke-width=".55" opacity=".92"/>').join("") + "</g></g></svg>";
+  }
+  function doodlePNG(d) {
+    return new Promise((res, rej) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 1200; c.height = 720;
+        c.getContext("2d").drawImage(img, 0, 0);
+        c.toBlob(b => b ? res(b) : rej(new Error("no image")), "image/png");
+      };
+      img.onerror = rej;
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(doodleSVG(d));
+    });
+  }
+  function oldCopy(text) {
+    const t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;opacity:0;left:-9999px";
+    document.body.appendChild(t); t.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    t.remove();
+    return ok;
+  }
+  function download(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  let noteTimer = 0;
+  function flash(msgText) {
+    note.textContent = msgText;
+    copyBtn.classList.add("done");
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(() => copyBtn.classList.remove("done"), 1600);
+  }
+  async function copyCard() {
+    if (!job || !isDone(job)) return;
+    if (job.kind === "words") {
+      const text = job.text;
+      try { await navigator.clipboard.writeText(text); flash("Copied"); }
+      catch (e) { flash(oldCopy(text) ? "Copied" : "Couldn't copy"); }
+      return;
+    }
+    const d = job.doodle, png = doodlePNG(d); // started now, inside the click, as Safari requires
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      flash("Copied");
+    } catch (e) {
+      try { download(await png, "doodle-" + d.name.replace(/^(a|an) /, "").replace(/\W+/g, "-") + ".png"); flash("Saved"); }
+      catch (e2) { flash("Couldn't copy"); }
+    }
+  }
+  copyBtn.addEventListener("click", e => { e.stopPropagation(); copyCard(); });
+  copyBtn.addEventListener("keydown", e => e.stopPropagation()); // Enter or Space here copies; it must not also draw a card
 
   // Each draw picks words or a doodle at random. Click, tap, Enter or Space all draw.
   const deck = $("deck"), hint = $("hint");
