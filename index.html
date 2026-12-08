@@ -1278,7 +1278,7 @@ Let it stay strange.
   }, 1000 / FPS);
 
   // ---------- Deal: the old card is flicked away, then a new one snaps off the top of the stack.
-  let busy = false, lastToss = "";
+  let busy = false;
   // Every card lands a little differently: a degree or two off straight, never quite in the same spot.
   // Rarely (about 1 in 50) one lands noticeably crooked.
   let rest = "none";
@@ -1316,31 +1316,12 @@ Let it stay strange.
     busy = true;
     const i = bags[kind].next();
     if (!still.matches && !first) {
-      // Toss away to the right, in one of four clearly different throws, each varied a little more.
-      // The card stays solid for most of the move and fades only at the end, so the motion reads.
-      const tf = (x, y, r) => "translate(" + x.toFixed(0) + "%," + y.toFixed(0) + "%) rotate(" + r.toFixed(0) + "deg)";
-      const kinds = {
-        flick: () => ({ // wind up, then a quick throw down and to the right
-          frames: [{ transform: rest, opacity: 1 }, { transform: tf(-3, -2, -3), opacity: 1, offset: .22 },
-                   { transform: tf(R(80, 100), R(20, 38), R(22, 40)), opacity: 0 }],
-          duration: R(300, 360), easing: "cubic-bezier(.55,0,.8,.4)" }),
-        slide: () => ({ // slides flat off the table, barely turning
-          frames: [{ transform: rest, opacity: 1 }, { transform: tf(R(55, 65), R(-2, 4), R(2, 5)), opacity: 1, offset: .6 },
-                   { transform: tf(R(105, 120), R(-3, 6), R(3, 8)), opacity: 0 }],
-          duration: R(440, 520), easing: "cubic-bezier(.45,0,.7,.3)" }),
-        arc: () => ({ // tossed up in a lazy arc, then falls away to the right
-          frames: [{ transform: rest, opacity: 1 }, { transform: tf(R(35, 45), R(-34, -24), R(25, 40)), opacity: 1, offset: .45 },
-                   { transform: tf(R(90, 105), R(10, 30), R(60, 85)), opacity: 0 }],
-          duration: R(520, 600), easing: "cubic-bezier(.3,.1,.6,.9)" }),
-        spin: () => ({ // a fast spinning flick, like a playing card
-          frames: [{ transform: rest, opacity: 1 }, { transform: tf(R(45, 55), R(0, 10), R(90, 120)), opacity: 1, offset: .55 },
-                   { transform: tf(R(95, 110), R(5, 20), R(170, 220)), opacity: 0 }],
-          duration: R(380, 440), easing: "cubic-bezier(.4,0,.7,.5)" })
-      };
-      const names = Object.keys(kinds).filter(k => k !== lastToss); // never the same throw twice in a row
-      lastToss = names[Math.floor(Math.random() * names.length)];
-      const t = kinds[lastToss]();
-      const out = card.animate(t.frames, { duration: t.duration, easing: t.easing, fill: "forwards" });
+      // Flick away to the right: a small wind-up back, then a fast throw. The same gesture every time,
+      // just never quite identical: the exit angle, spin, distance and speed shift a little per draw.
+      // The card holds its ink for the first part of the throw, then fades smoothly.
+      const end = "translate(" + R(78, 92).toFixed(0) + "%," + R(15, 29).toFixed(0) + "%) rotate(" + R(20, 32).toFixed(0) + "deg)";
+      const out = card.animate([{ transform: rest, opacity: 1 }, { opacity: 1, offset: .3 }, { transform: end, opacity: 0 }],
+        { duration: R(280, 350), easing: "cubic-bezier(.6," + R(-.55, -.35).toFixed(2) + ",.8,.45)", fill: "forwards" });
       await out.finished.catch(() => {});
       msg.textContent = ""; job = null; copyBtn.classList.remove("done");
       out.cancel();
