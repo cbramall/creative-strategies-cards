@@ -1319,7 +1319,9 @@ Let it stay strange.
       // Flick away to the right: a small wind-up back, then a fast throw. The same gesture every time,
       // just never quite identical: the exit angle, spin and distance shift a little, and it is never slower than 300ms, only sometimes a touch quicker.
       // The card holds its ink for the first part of the throw, then fades smoothly.
-      const end = "translate(" + R(78, 92).toFixed(0) + "%," + R(15, 29).toFixed(0) + "%) rotate(" + R(20, 32).toFixed(0) + "deg)";
+      // Mostly it turns clockwise; about a third of the time it turns the other way a little. It can drift a bit up or down.
+      const spin = Math.random() < .33 ? -R(8, 18) : R(16, 30);
+      const end = "translate(" + R(78, 92).toFixed(0) + "%," + R(-10, 26).toFixed(0) + "%) rotate(" + spin.toFixed(0) + "deg)";
       const out = card.animate([{ transform: rest, opacity: 1 }, { opacity: 1, offset: .3 }, { transform: end, opacity: 0 }],
         { duration: R(250, 300), easing: "cubic-bezier(.6," + R(-.55, -.35).toFixed(2) + ",.8,.45)", fill: "forwards" });
       await out.finished.catch(() => {});
