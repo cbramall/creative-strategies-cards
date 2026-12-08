@@ -55,7 +55,7 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .card{transition:translate .3s cubic-bezier(.3,1.5,.5,1)}
 @media(hover:hover){.scene:hover .card{translate:0 -6px}}
 .scene:focus-visible .card{outline:2px dashed var(--red);outline-offset:8px}
-/* Copy: a small hand-drawn icon in warm brown, in the card's lower-right corner. It appears once the card is finished. */
+/* Copy: a small hand-drawn icon in warm brown, in the card's lower-right corner. It fades in once, after the first card, then stays. */
 .copy{position:absolute;z-index:2;right:4px;bottom:4px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;font-family:inherit;
   color:#8a5a3b;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .4s,transform .2s;-webkit-tap-highlight-color:transparent}
 .copy.show{opacity:.8;pointer-events:auto}
@@ -1163,6 +1163,7 @@ Let it stay strange.
 
   // ---------- What is being typed or drawn right now.
   let job = null;
+  let current = null; // the card on show, complete, for the copy button (even while it is still being typed or drawn)
 
   function showWords(i) {
     const text = PROMPTS[i], chars = [];
@@ -1183,6 +1184,7 @@ Let it stay strange.
       if (wi < all.length - 1) { msg.append(" "); chars.push(null); } // a space costs a keystroke but shows nothing
     });
     said.textContent = text;
+    current = { kind: "words", text };
     job = { kind: "words", chars, typed: 0, pause: 1, hit: null, text };
     if (still.matches) { chars.forEach(c => c && c.classList.add("on")); job.typed = chars.length; }
   }
@@ -1195,6 +1197,7 @@ Let it stay strange.
     const paths = [...msg.querySelectorAll("path")], strokes = [];
     for (let k = 0; k < paths.length; k += 2) strokes.push([paths[k], paths[k + 1]]);
     said.textContent = "An ink doodle of " + d.name + ".";
+    current = { kind: "doodle", doodle: d };
     // Each doodle takes about two seconds, however many strokes it has.
     job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.12, strokes.length / 24), doodle: d };
     if (still.matches) job.drawn = strokes.length;
@@ -1247,10 +1250,10 @@ Let it stay strange.
       const out = card.animate([{ transform: rest, opacity: 1 }, { transform: "translate(85%,22%) rotate(26deg)", opacity: 0 }],
         { duration: 300, easing: "cubic-bezier(.6,-.45,.8,.45)", fill: "forwards" });
       await out.finished.catch(() => {});
-      msg.textContent = ""; job = null; copyBtn.classList.remove("show", "done");
+      msg.textContent = ""; job = null; copyBtn.classList.remove("done");
       out.cancel();
     }
-    msg.textContent = ""; job = null; copyBtn.classList.remove("show", "done");
+    msg.textContent = ""; job = null; copyBtn.classList.remove("done");
     buildStack(kind);
     if (!still.matches) {
       // Deal: snaps off the stack and overshoots a touch before it settles.
@@ -1308,14 +1311,14 @@ Let it stay strange.
     noteTimer = setTimeout(() => copyBtn.classList.remove("done"), 1600);
   }
   async function copyCard() {
-    if (!job || !isDone(job)) return;
-    if (job.kind === "words") {
-      const text = job.text;
+    if (!current) return;
+    if (current.kind === "words") {
+      const text = current.text;
       try { await navigator.clipboard.writeText(text); flash("Copied"); }
       catch (e) { flash(oldCopy(text) ? "Copied" : "Couldn't copy"); }
       return;
     }
-    const d = job.doodle, png = doodlePNG(d); // started now, inside the click, as Safari requires
+    const d = current.doodle, png = doodlePNG(d); // started now, inside the click, as Safari requires
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       flash("Copied");
