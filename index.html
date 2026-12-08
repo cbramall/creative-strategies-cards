@@ -583,21 +583,51 @@ Let it stay strange.
   const TAU = Math.PI * 2, PI = Math.PI;
 
   // ---------- Shuffle bag: every card comes up once before any repeats, and never twice in a row.
-  function makeBag(size) {
-    let items = [], last = -1;
+  // The order is kept for this browser tab (sessionStorage), so a refresh carries on instead of starting over.
+  // `family` groups cards that look alike (doodles of the same subject); those are kept `gap` draws apart.
+  function makeBag(name, size, family, gap) {
+    const key = "csc-bag-" + name + "-" + size;
+    let items = [], recent = [];
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(key));
+      if (saved && Array.isArray(saved.items) && saved.items.every(i => Number.isInteger(i) && i >= 0 && i < size)) {
+        items = saved.items; recent = Array.isArray(saved.recent) ? saved.recent : [];
+      }
+    } catch (e) {}
+    const save = () => { try { sessionStorage.setItem(key, JSON.stringify({ items, recent })); } catch (e) {} };
+    const fam = family || (i => i);
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    // Deal the deck in rounds: each round shows one card from every family, in a fresh order.
+    function refill() {
+      const groups = new Map();
+      for (let i = 0; i < size; i++) { const f = fam(i); if (!groups.has(f)) groups.set(f, []); groups.get(f).push(i); }
+      groups.forEach(shuffle);
+      const order = [];
+      for (;;) {
+        const fams = [...groups.keys()].filter(f => groups.get(f).length);
+        if (!fams.length) break;
+        const tail = recent.concat(order.map(fam)).slice(-(gap || 1));
+        // Families seen lately go last, the longest-ago first, so look-alikes stay far apart.
+        const fresh = shuffle(fams.filter(f => !tail.includes(f)));
+        const stale = fams.filter(f => tail.includes(f)).sort((a, b) => tail.lastIndexOf(a) - tail.lastIndexOf(b));
+        const round = fresh.concat(stale);
+        round.forEach(f => order.push(groups.get(f).pop()));
+      }
+      items = order.reverse(); // next() takes from the end
+    }
     return {
       next() {
-        if (!items.length) {
-          items = Array.from({ length: size }, (_, i) => i);
-          for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
-          if (items[items.length - 1] === last) items.unshift(items.pop());
-        }
-        return (last = items.pop());
+        if (!items.length) refill();
+        const pick = items.pop();
+        recent = recent.concat(fam(pick)).slice(-(gap || 1));
+        save();
+        return pick;
       },
       get left() { return items.length; }
     };
   }
-  const bags = { words: makeBag(PROMPTS.length), doodle: makeBag(DOODLE_COUNT) };
+  const DOODLE_SUBJECTS = 90; // doodle i is drawn from subject i % 90 (see makeDoodle)
+  const bags = { words: makeBag("words", PROMPTS.length), doodle: makeBag("doodle", DOODLE_COUNT, i => i % DOODLE_SUBJECTS, 30) };
 
   // ---------- Doodles. Each doodle number always draws the same picture: it seeds its own random numbers.
   function seeded(seed) { // mulberry32
