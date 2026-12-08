@@ -15,7 +15,7 @@
    IDEA: a deck of thick cotton cards on a table; each card is either typed on, or doodled on in the same ink.
    PICTURE: a squared-up stack with visible card edges, and the drawn card resting on top of it, slightly turned.
    COLOUR and TYPE: pure white background (light only), warm white paper, near-black ink; Courier Prime.
-   LAYOUT: stack and card centred; the deck itself is the only control, with a small hint beneath. */
+   LAYOUT: stack and card centred; the deck itself is the only control, with a small hint beneath that changes after the first draw. */
 /* Always the bright version: it should match the light site it is embedded in, whatever the visitor's dark-mode setting. */
 :root{color-scheme:light;
   --table:#ffffff;
@@ -50,10 +50,10 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .pic path{fill:none;stroke:var(--ink);stroke-linecap:round;stroke-linejoin:round}
 .pic .m{stroke-width:.55;opacity:.92}
 .pic .g{stroke-width:.3;opacity:.22}
-/* The deck itself is the only control. Hovering lifts the stack a little; focus shows a dashed outline. */
+/* The deck itself is the only control. Hovering lifts just the top card; focus shows a dashed outline. */
 .scene{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.stack,.card{transition:translate .3s cubic-bezier(.3,1.5,.5,1)}
-@media(hover:hover){.scene:hover .stack{translate:0 -5px}.scene:hover .card{translate:0 -2px}}
+.card{transition:translate .3s cubic-bezier(.3,1.5,.5,1)}
+@media(hover:hover){.scene:hover .card{translate:0 -6px}}
 .scene:focus-visible .card{outline:2px dashed var(--red);outline-offset:8px}
 /* Copy: a small hand-drawn icon in warm brown, in the card's lower-right corner. It appears once the card is finished. */
 .copy{position:absolute;z-index:2;right:4px;bottom:4px;width:44px;height:44px;display:grid;place-items:center;padding:0;border:0;background:none;font-family:inherit;
@@ -1329,7 +1329,16 @@ Let it stay strange.
 
   // Each draw picks words or a doodle at random. Click, tap, Enter or Space all draw.
   const deck = $("deck"), hint = $("hint");
-  const drawRandom = () => { hint.classList.add("gone"); deal(Math.random() < .5 ? "words" : "doodle"); };
+  // After the first draw, the hint fades out and comes back with a nudge to keep going.
+  let hinted = false;
+  const drawRandom = () => {
+    if (!hinted) {
+      hinted = true;
+      hint.classList.add("gone");
+      setTimeout(() => { hint.textContent = "Why not draw another?"; hint.classList.remove("gone"); }, 900);
+    }
+    deal(Math.random() < .5 ? "words" : "doodle");
+  };
   deck.addEventListener("click", drawRandom);
   deck.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawRandom(); } });
   deal(Math.random() < .5 ? "words" : "doodle", true);
