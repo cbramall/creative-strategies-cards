@@ -15,7 +15,7 @@
    IDEA: a deck of thick cotton cards on a table; each card is either typed on, or doodled on in the same ink.
    PICTURE: a squared-up stack with visible card edges, and the drawn card resting on top of it, slightly turned.
    COLOUR and TYPE: pure white background (light only), warm white paper, near-black ink; Courier Prime.
-   LAYOUT: stack and card centred; the deck itself is the only control, with a small hint beneath that changes after the first draw. */
+   LAYOUT: stack and card centred; the deck itself is the only control, with a small hint beneath. */
 /* Always the bright version: it should match the light site it is embedded in, whatever the visitor's dark-mode setting. */
 :root{color-scheme:light;
   --table:#ffffff;
@@ -67,8 +67,7 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .copy.done .tick{display:inline}
 .note{position:absolute;right:42px;bottom:13px;font-size:12px;color:#8a5a3b;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
 .copy.done .note{opacity:1}
-.hint{margin:0;font-size:15px;color:var(--ink);transition:opacity .5s}
-.hint.gone{opacity:0}
+.hint{margin:0;font-size:15px;color:var(--ink)}
 @media(max-width:600px){
   .scene{width:min(76vw,420px);aspect-ratio:5/3.4;margin-left:4vw}
   .stack{transform:translate(-5%,-11%) rotate(-4deg)}
@@ -1331,15 +1330,8 @@ Let it stay strange.
   copyBtn.addEventListener("keydown", e => e.stopPropagation()); // Enter or Space here copies; it must not also draw a card
 
   // Each draw picks words or a doodle at random. Click, tap, Enter or Space all draw.
-  const deck = $("deck"), hint = $("hint");
-  // After the first draw, the hint fades out and comes back with a nudge to keep going.
-  let hinted = false;
+  const deck = $("deck");
   const drawRandom = () => {
-    if (!hinted) {
-      hinted = true;
-      hint.classList.add("gone");
-      setTimeout(() => { hint.textContent = "Why not draw another?"; hint.classList.remove("gone"); }, 900);
-    }
     deal(Math.random() < .5 ? "words" : "doodle");
   };
   deck.addEventListener("click", drawRandom);
