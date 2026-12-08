@@ -1223,7 +1223,9 @@ Let it stay strange.
     });
     said.textContent = text;
     current = { kind: "words", text };
-    job = { kind: "words", chars, typed: 0, pause: 1, hit: null, text };
+    // Each card has its own rhythm: a little quicker or steadier, with its own habit of pausing mid-phrase.
+    job = { kind: "words", chars, typed: 0, pause: 1, hit: null, text,
+            p2: R(.5, .8), p3: R(.15, .4), stop: R(1.5, 3), hesitate: R(.02, .08) };
     if (still.matches) { chars.forEach(c => c && c.classList.add("on")); job.typed = chars.length; }
   }
 
@@ -1236,8 +1238,8 @@ Let it stay strange.
     for (let k = 0; k < paths.length; k += 2) strokes.push([paths[k], paths[k + 1]]);
     said.textContent = "An ink doodle of " + d.name + ".";
     current = { kind: "doodle", doodle: d };
-    // Each doodle takes about two seconds, however many strokes it has.
-    job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.12, strokes.length / 24), doodle: d };
+    // Each doodle takes about one and a half to two and a half seconds, however many strokes it has.
+    job = { kind: "doodle", strokes, drawn: 0, speed: Math.max(.1, strokes.length / (FPS * R(1.6, 2.6))), doodle: d };
     if (still.matches) job.drawn = strokes.length;
     paintDoodle();
   }
@@ -1252,20 +1254,20 @@ Let it stay strange.
     if (!job) return;
     if (isDone(job)) copyBtn.classList.add("show");
     if (job.kind === "doodle") {
-      if (job.drawn < job.strokes.length) { job.drawn = Math.min(job.strokes.length, job.drawn + job.speed); paintDoodle(); }
+      if (job.drawn < job.strokes.length) { job.drawn = Math.min(job.strokes.length, job.drawn + job.speed * R(.75, 1.25)); paintDoodle(); } // the pencil's pace wavers a little
       return;
     }
     if (job.hit) { job.hit.classList.remove("hit"); job.hit = null; }
     if (job.typed >= job.chars.length) return;
     if (job.pause > 0) { job.pause--; return; }
-    let keys = 1 + (Math.random() < .65) + (Math.random() < .3);
+    let keys = 1 + (Math.random() < job.p2) + (Math.random() < job.p3);
     while (keys-- > 0 && job.typed < job.chars.length) {
       const c = job.chars[job.typed++];
-      if (!c) continue;
+      if (!c) { if (Math.random() < job.hesitate) { job.pause = 1 + (Math.random() < .4); break; } continue; } // now and then a beat between words
       if (job.hit) job.hit.classList.remove("hit");
       c.classList.add("on", "hit");
       job.hit = c;
-      if (/[.,?:!]/.test(c.textContent)) { job.pause = 2; break; }
+      if (/[.,?:!;]/.test(c.textContent)) { job.pause = Math.round(job.stop + R(-.5, .5)); break; }
     }
   }
 
@@ -1314,11 +1316,11 @@ Let it stay strange.
     busy = true;
     const i = bags[kind].next();
     if (!still.matches && !first) {
-      // Toss away, a little differently every time. Mostly a flick off to the right with a small wind-up;
-      // sometimes a flatter slide, now and then up and over to the left. Speed and spin vary a touch too.
-      const roll = Math.random(), slide = roll < .3, left = roll > .82;
+      // Toss away to the right, a little differently every time: mostly a flick with a small wind-up,
+      // sometimes a flatter slide, now and then a lighter throw that lifts a little. Speed and spin vary a touch too.
+      const roll = Math.random(), slide = roll < .3, lift = roll > .8;
       const toss = slide ? "translate(" + R(90, 110).toFixed(0) + "%," + R(-4, 10).toFixed(0) + "%) rotate(" + R(4, 12).toFixed(0) + "deg)"
-                 : left  ? "translate(" + R(-95, -75).toFixed(0) + "%," + R(-30, -10).toFixed(0) + "%) rotate(" + R(-34, -18).toFixed(0) + "deg)"
+                 : lift  ? "translate(" + R(80, 100).toFixed(0) + "%," + R(-22, -8).toFixed(0) + "%) rotate(" + R(10, 22).toFixed(0) + "deg)"
                          : "translate(" + R(72, 96).toFixed(0) + "%," + R(6, 34).toFixed(0) + "%) rotate(" + R(14, 38).toFixed(0) + "deg)";
       const windup = R(-.55, -.3).toFixed(2); // how far it pulls back before the throw
       const out = card.animate([{ transform: rest, opacity: 1 }, { transform: toss, opacity: 0 }],
