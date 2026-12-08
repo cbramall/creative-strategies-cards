@@ -18,15 +18,12 @@
    LAYOUT: stack and card centred; the deck itself is the only control, with a small hint beneath. */
 /* Always the bright version: it should match the light site it is embedded in, whatever the visitor's dark-mode setting. */
 :root{color-scheme:light;
-  --table:#ffffff;
-  --table2:#ffffff;
   --paper:#f3f0e8;--edge:#d9d5cb;--ink:#161513;--red:#c23b2c;
-  --btn:#2b2a27;--sh:rgba(40,35,25,.22);
+  --sh:rgba(40,35,25,.22);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;color:var(--btn);font:17px/1.4 "Courier Prime","Courier New",monospace;overflow-x:hidden;
-  background:radial-gradient(120% 90% at 50% 40%,var(--table),var(--table2))}
+body{margin:0;color:#2b2a27;background:#fff;font:17px/1.4 "Courier Prime","Courier New",monospace;overflow-x:hidden}
 main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center;align-content:center;gap:clamp(34px,6vh,60px);padding:24px 16px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .scene{position:relative;width:min(80vw,520px);aspect-ratio:7/4;margin-top:clamp(20px,5vw,44px)}
@@ -56,7 +53,7 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
 .tiny{width:6%;filter:drop-shadow(0 1px 0 rgba(255,255,255,.9)) drop-shadow(0 -.6px 0 rgba(0,0,0,.25))}
 .tiny path{fill:none;stroke:var(--ink);stroke-width:.85;stroke-linecap:round;stroke-linejoin:round;opacity:.4;stroke-dasharray:1 1;stroke-dashoffset:1;animation:ink .9s ease-in-out forwards}
 @keyframes ink{to{stroke-dashoffset:0}}
-@media(prefers-reduced-motion:reduce){.tiny path{animation-duration:0s;animation-delay:0s}}
+@media(prefers-reduced-motion:reduce){.tiny path{animation-duration:0s;animation-delay:0s}.card,.copy{transition:none}}
 /* The deck itself is the only control. Hovering lifts just the top card; focus shows a dashed outline. */
 .scene{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .card{transition:translate .3s cubic-bezier(.3,1.5,.5,1)}
@@ -110,6 +107,7 @@ main{position:relative;z-index:1;min-height:100%;display:grid;place-items:center
     </div>
   </div>
   <p class="sr" id="said" aria-live="polite"></p>
+  <p class="sr" id="status" role="status"></p>
   <p class="hint" id="hint" aria-hidden="true">Tap the deck to draw a card</p>
 </main>
 <script>
@@ -1162,6 +1160,7 @@ Let it stay strange.
       }]
     ];
 
+    if (subjects.length !== DOODLE_SUBJECTS) console.warn("Update DOODLE_SUBJECTS to " + subjects.length + " so look-alike doodles stay spaced apart.");
     const [name, draw] = subjects[(n - 1) % subjects.length];
     draw();
 
@@ -1384,9 +1383,10 @@ Let it stay strange.
   let noteTimer = 0;
   function flash(msgText) {
     note.textContent = msgText;
+    $("status").textContent = msgText; // the note sits inside the button, so screen readers hear it from here
     copyBtn.classList.add("done");
     clearTimeout(noteTimer);
-    noteTimer = setTimeout(() => copyBtn.classList.remove("done"), 1600);
+    noteTimer = setTimeout(() => { copyBtn.classList.remove("done"); $("status").textContent = ""; }, 1600);
   }
   async function copyCard() {
     if (!current) return;
