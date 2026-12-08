@@ -2,8 +2,7 @@
 
 A tiny, single-page web app that deals inspiration cards from a realistic paper stack.
 
-- **The serif "A"** deals a word card. One of 464 original prompts types out like a typewriter.
-- **The pencil** deals a drawing card. One of 500 simple ink doodles across 90 subjects, many abstract, draws itself stroke by stroke.
+Click or tap the deck (or focus it and press Enter or Space) to draw a card. Each draw is randomly either one of 464 original prompts, typed out like a typewriter, or one of 500 simple ink doodles across 90 subjects, drawn stroke by stroke.
 
 Everything lives in `index.html`: no build step, no dependencies. Only the fonts load from Google Fonts.
 
