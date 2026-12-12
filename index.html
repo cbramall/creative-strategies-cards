@@ -1346,9 +1346,10 @@ Working sketches.
   }
 
 
-  // ---------- Copy: words go to the clipboard as text; a doodle goes as a PNG picture on paper.
+  // ---------- Copy: every card goes to the clipboard as a 1200x720 PNG picture on paper.
+  // Word cards also carry their plain text, so pasting into a text box still gives the words.
   // Inside some embeds (Notion, for one) the browser blocks the clipboard, so there are fallbacks:
-  // an older copy method for text, and a download for pictures.
+  // an older copy method for the words, and a download for doodle pictures.
   const INK = "#161513", PAPER = "#f3f0e8";
   function doodleSVG(d) {
     const f = document.getElementById("ink").outerHTML;
@@ -1368,6 +1369,27 @@ Working sketches.
       img.onerror = rej;
       img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(doodleSVG(d));
     });
+  }
+  // The words, typed on the same paper as the doodles: Courier Prime, centred, wrapped to fit.
+  async function wordsPNG(text) {
+    const size = 44, font = size + 'px "Courier Prime","Courier New",monospace';
+    try { await document.fonts.load(font, text); } catch (e) {}
+    const c = document.createElement("canvas");
+    c.width = 1200; c.height = 720;
+    const g = c.getContext("2d");
+    g.fillStyle = PAPER; g.fillRect(0, 0, c.width, c.height);
+    g.font = font; g.fillStyle = INK; g.globalAlpha = .92;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    const lines = [];
+    let line = "";
+    for (const w of text.split(" ")) {
+      const t = line ? line + " " + w : w;
+      if (line && g.measureText(t).width > 900) { lines.push(line); line = w; } else line = t;
+    }
+    lines.push(line);
+    const lh = size * 1.4, top = c.height / 2 - (lines.length - 1) * lh / 2;
+    lines.forEach((l, i) => g.fillText(l, c.width / 2, top + i * lh));
+    return new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error("no image")), "image/png"));
   }
   function oldCopy(text) {
     const t = document.createElement("textarea");
@@ -1395,7 +1417,12 @@ Working sketches.
   async function copyCard() {
     if (!current) return;
     if (current.kind === "words") {
-      const text = current.text;
+      const text = current.text, png = wordsPNG(text); // started now, inside the click, as Safari requires
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": png, "text/plain": new Blob([text], { type: "text/plain" }) })]);
+        flash("Copied"); return;
+      } catch (e) {}
+      // No picture allowed here: copy the words alone, as before.
       try { await navigator.clipboard.writeText(text); flash("Copied"); }
       catch (e) { flash(oldCopy(text) ? "Copied" : "Couldn't copy"); }
       return;
