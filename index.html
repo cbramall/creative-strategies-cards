@@ -578,8 +578,12 @@ Put it to sleep. Wake it gently.
 What would you hide in its pocket?
 Close your eyes. What is still there?
 Let it stay strange.
+Working sketches.
 `.trim().split("\n");
   const DOODLE_COUNT = 500;
+  // Preview link: add ?card=yours to the address to see Cory's own card first, without tapping through the deck.
+  const YOURS = PROMPTS.indexOf("Working sketches.");
+  const showYours = new URLSearchParams(location.search).get("card") === "yours";
 
   const $ = id => document.getElementById(id);
   const msg = $("msg"), copyBtn = $("copy"), note = $("note"), card = $("card"), stack = $("stack"), said = $("said");
@@ -1313,7 +1317,7 @@ Let it stay strange.
   async function deal(kind, first) {
     if (busy) return;
     busy = true;
-    const i = bags[kind].next();
+    const i = (first && showYours) ? YOURS : bags[kind].next();
     if (!still.matches && !first) {
       // Flick away to the right: a small wind-up back, then a fast throw. The same gesture every time,
       // just never quite identical: the exit angle, spin and distance shift a little, and it is never slower than 300ms, only sometimes a touch quicker.
@@ -1415,7 +1419,7 @@ Let it stay strange.
   };
   deck.addEventListener("click", drawRandom);
   deck.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); drawRandom(); } });
-  deal(Math.random() < .5 ? "words" : "doodle", true);
+  deal(showYours ? "words" : Math.random() < .5 ? "words" : "doodle", true);
 }
 </script>
 </body>
